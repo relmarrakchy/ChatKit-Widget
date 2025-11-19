@@ -194,6 +194,7 @@ export function ChatKitPanel({
           },
           body: JSON.stringify({
             workflow: { id: workflowId },
+            openaiKey: openaiKey,
             chatkit_configuration: {
               // enable attachments
               file_upload: {

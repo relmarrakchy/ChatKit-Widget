@@ -7,7 +7,6 @@ import {
   PLACEHOLDER_INPUT,
   GREETING,
   CREATE_SESSION_ENDPOINT,
-  WORKFLOW_ID,
   getThemeConfig,
 } from "@/lib/config";
 import { ErrorOverlay } from "./ErrorOverlay";
@@ -61,6 +60,9 @@ export function ChatKitPanel({
       : "pending"
   );
   const [widgetInstanceKey, setWidgetInstanceKey] = useState(0);
+
+  const workflowId = sessionStorage.getItem("WORKFLOW_ID") ?? "";
+  const openaiKey = sessionStorage.getItem("OPENAI_API_KEY") ?? "";
 
   const setErrorState = useCallback((updates: Partial<ErrorState>) => {
     setErrors((current) => ({ ...current, ...updates }));
@@ -132,7 +134,7 @@ export function ChatKitPanel({
   }, [scriptStatus, setErrorState]);
 
   const isWorkflowConfigured = Boolean(
-    WORKFLOW_ID && !WORKFLOW_ID.startsWith("wf_replace")
+    workflowId && !workflowId.startsWith("wf_replace")
   );
 
   useEffect(() => {
@@ -162,7 +164,7 @@ export function ChatKitPanel({
       if (isDev) {
         console.info("[ChatKitPanel] getClientSecret invoked", {
           currentSecretPresent: Boolean(currentSecret),
-          workflowId: WORKFLOW_ID,
+          workflowId: workflowId,
           endpoint: CREATE_SESSION_ENDPOINT,
         });
       }
@@ -191,7 +193,7 @@ export function ChatKitPanel({
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            workflow: { id: WORKFLOW_ID },
+            workflow: { id: workflowId },
             chatkit_configuration: {
               // enable attachments
               file_upload: {
@@ -339,7 +341,7 @@ export function ChatKitPanel({
       hasControl: Boolean(chatkit.control),
       scriptStatus,
       hasError: Boolean(blockingError),
-      workflowId: WORKFLOW_ID,
+      workflowId: workflowId,
     });
   }
 

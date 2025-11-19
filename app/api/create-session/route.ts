@@ -6,6 +6,7 @@ interface CreateSessionRequestBody {
   workflow?: { id?: string | null } | null;
   scope?: { user_id?: string | null } | null;
   workflowId?: string | null;
+  openaiKey: string
   chatkit_configuration?: {
     file_upload?: {
       enabled?: boolean;
@@ -23,7 +24,8 @@ export async function POST(request: Request): Promise<Response> {
   }
   let sessionCookie: string | null = null;
   try {
-    const openaiApiKey = process.env.OPENAI_API_KEY;
+    const parsedBody = await safeParseJson<CreateSessionRequestBody>(request);
+    const openaiApiKey = parsedBody?.openaiKey;
     if (!openaiApiKey) {
       return new Response(
         JSON.stringify({
@@ -36,7 +38,6 @@ export async function POST(request: Request): Promise<Response> {
       );
     }
 
-    const parsedBody = await safeParseJson<CreateSessionRequestBody>(request);
     const { userId, sessionCookie: resolvedSessionCookie } =
       await resolveUserId(request);
     sessionCookie = resolvedSessionCookie;
